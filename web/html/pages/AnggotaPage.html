@@ -9,74 +9,8 @@
     @update:search="membersState.search = $event; fetchMembers()"
     empty-message="Tidak ada data anggota."
   >
-    <template v-if="currentPage === 'admin-anggota'" #actions>
-      <app-button icon="lucide:plus" @click="openCreateMember">Tambah</app-button>
-    </template>
-
     <template #item.Status="{ item }">
       <v-chip size="small" :class="UiConstants.STATUS_COLORS[item.Status]">{{ item.Status }}</v-chip>
     </template>
-
-    <template v-if="currentPage === 'admin-anggota'" #item.aksi="{ item }">
-      <v-btn icon variant="text" size="small" @click="openEditMember(item)">
-        <iconify-icon icon="lucide:pencil" width="18" height="18"></iconify-icon>
-      </v-btn>
-      <v-btn icon variant="text" size="small" color="error" @click="removeMember(item)">
-        <iconify-icon icon="lucide:trash-2" width="18" height="18"></iconify-icon>
-      </v-btn>
-    </template>
   </data-table-card>
-
-  <form-dialog
-    v-model="membersDialog.show"
-    :title="membersDialog.isEdit ? 'Ubah Anggota' : 'Tambah Anggota'"
-    :loading="membersState.saving"
-    @submit="submitMember"
-    @cancel="closeMemberDialog"
-  >
-    <v-text-field
-      v-model="membersDialog.form['Kode Anggota']"
-      label="Kode Anggota"
-      placeholder="AG001"
-      variant="outlined"
-      class="mb-2"
-      :disabled="membersDialog.isEdit"
-      :rules="[Validators.memberCode('Kode Anggota')]"
-    ></v-text-field>
-    <v-text-field
-      v-model="membersDialog.form['Nama']"
-      label="Nama"
-      variant="outlined"
-      class="mb-2"
-      :rules="[Validators.required('Nama')]"
-    ></v-text-field>
-    <v-text-field
-      v-model="membersDialog.form['Nama Orang Tua/Wali']"
-      label="Nama Orang Tua/Wali"
-      variant="outlined"
-      class="mb-2"
-      :rules="[Validators.required('Nama Orang Tua/Wali')]"
-    ></v-text-field>
-    <v-text-field
-      v-model="membersDialog.form['Kelas']"
-      label="Kelas"
-      variant="outlined"
-      class="mb-2"
-      :rules="[Validators.required('Kelas')]"
-    ></v-text-field>
-    <v-text-field
-      v-model="membersDialog.form['Nomor HP']"
-      label="Nomor HP"
-      placeholder="081234567890"
-      variant="outlined"
-      class="mb-2"
-      :rules="[Validators.phone('Nomor HP')]"
-    ></v-text-field>
-    <v-select
-      v-model="membersDialog.form['Status']"
-      label="Status"
-      :items="['Aktif', 'Nonaktif']"
-      variant="outlined"
-    ></v-select>
-  </form-dialog>
 </div>

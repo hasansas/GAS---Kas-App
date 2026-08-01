@@ -38,11 +38,13 @@
         <v-divider></v-divider>
         <skeleton-loader v-if="loading"></skeleton-loader>
         <empty-state v-else-if="!items.length" :message="emptyMessage"></empty-state>
-        <v-data-table v-else :headers="headers" :items="items" :items-per-page="itemsPerPage" class="elevation-0">
-          <template v-for="(_, slotName) in $slots" v-slot:[slotName]="slotProps">
-            <slot :name="slotName" v-bind="slotProps || {}"></slot>
-          </template>
-        </v-data-table>
+        <div v-else class="table-scroll">
+          <v-data-table :headers="headers" :items="items" :items-per-page="itemsPerPage" class="elevation-0">
+            <template v-for="(_, slotName) in $slots" v-slot:[slotName]="slotProps">
+              <slot :name="slotName" v-bind="slotProps || {}"></slot>
+            </template>
+          </v-data-table>
+        </div>
       </v-card>
     `,
   };

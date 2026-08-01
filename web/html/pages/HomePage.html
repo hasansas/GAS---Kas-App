@@ -46,7 +46,7 @@
       <v-card elevation="2" class="pa-4">
         <div class="text-subtitle-1 font-weight-bold mb-3">Navigasi Cepat</div>
         <div class="d-flex flex-wrap ga-2">
-          <v-btn v-for="page in publicRoutes" :key="page.key" variant="tonal" color="primary" @click="navigate(page.key)">
+          <v-btn v-for="page in routes.filter((r) => r.key !== 'beranda')" :key="page.key" variant="tonal" color="primary" @click="navigate(page.key)">
             <iconify-icon :icon="page.icon" width="18" height="18" class="mr-2"></iconify-icon>
             {{ page.label }}
           </v-btn>

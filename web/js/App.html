@@ -3,21 +3,21 @@
    * Root Vue instance. Composes every composable's state/actions into a
    * single setup() (no Vue Router / Pinia dependency — matches the
    * reference project's single-instance pattern), registers every
-   * reusable component, and mounts the app.
+   * reusable component, and mounts the app. This is the public,
+   * read-only site — management lives in the separate ../app-admin
+   * project.
    */
   const { createApp, ref, computed, onMounted } = Vue;
   const { createVuetify } = Vuetify;
   const vuetify = createVuetify();
 
   const components = {
-    'confirm-dialog': ConfirmDialogComponent,
     'snackbar-host': SnackbarHostComponent,
     'loading-overlay': LoadingOverlayComponent,
     'skeleton-loader': SkeletonLoaderComponent,
     'empty-state': EmptyStateComponent,
     'error-state': ErrorStateComponent,
     'data-table-card': DataTableCardComponent,
-    'form-dialog': FormDialogComponent,
     'app-button': AppButtonComponent,
   };
 
@@ -25,10 +25,9 @@
     setup() {
       const drawer = ref(false);
       const currentPage = ref(UiConstants.DEFAULT_ROUTE);
-      const publicRoutes = UiConstants.ROUTES.filter((r) => r.group === 'public');
-      const adminRoutes = UiConstants.ROUTES.filter((r) => r.group === 'admin');
+      const routes = UiConstants.ROUTES;
       const currentRouteLabel = computed(() => {
-        const route = UiConstants.ROUTES.find((r) => r.key === currentPage.value);
+        const route = routes.find((r) => r.key === currentPage.value);
         return route ? route.label : UiConstants.APP_NAME;
       });
 
@@ -36,11 +35,9 @@
       const loginPassword = ref('');
 
       const members = useMembers();
-      const payments = usePayments();
       const report = useReport();
       const calendar = useCalendar();
       const announcements = useAnnouncements();
-      const dashboard = useDashboard();
 
       const routeFetchers = {
         beranda: () => {
@@ -48,19 +45,9 @@
           calendar.fetchCalendar();
         },
         anggota: () => members.fetchMembers(),
-        'admin-anggota': () => members.fetchMembers(),
         laporan: () => report.fetchReportMonths().then(() => report.fetchReport()),
-        'admin-laporan': () => report.fetchReportMonths().then(() => report.fetchReport()),
         kalender: () => calendar.fetchCalendar(),
-        'admin-kalender': () => calendar.fetchCalendar(),
         pengumuman: () => announcements.fetchAnnouncements(),
-        'admin-pengumuman': () => announcements.fetchAnnouncements(),
-        dashboard: () => dashboard.fetchDashboard(),
-        'admin-pembayaran': () => {
-          payments.fetchPaymentMonths();
-          members.fetchMembers();
-          payments.fetchPayments();
-        },
       };
 
       function navigate(pageKey) {
@@ -86,37 +73,25 @@
         if (auth.state.isAuthenticated) navigate(currentPage.value);
       });
 
-      const memberHeaders = computed(() => {
-        const headers = [
-          { title: 'Kode Anggota', key: 'Kode Anggota' },
-          { title: 'Nama', key: 'Nama' },
-          { title: 'Nama Orang Tua/Wali', key: 'Nama Orang Tua/Wali' },
-          { title: 'Kelas', key: 'Kelas' },
-          { title: 'Nomor HP', key: 'Nomor HP' },
-          { title: 'Status', key: 'Status' },
-        ];
-        if (currentPage.value === 'admin-anggota') headers.push({ title: 'Aksi', key: 'aksi', sortable: false });
-        return headers;
-      });
+      const memberHeaders = [
+        { title: 'Kode Anggota', key: 'Kode Anggota' },
+        { title: 'Nama', key: 'Nama' },
+        { title: 'Nama Orang Tua/Wali', key: 'Nama Orang Tua/Wali' },
+        { title: 'Kelas', key: 'Kelas' },
+        { title: 'Nomor HP', key: 'Nomor HP' },
+        { title: 'Status', key: 'Status' },
+      ];
 
-      const calendarHeaders = computed(() => {
-        const headers = [
-          { title: 'Tanggal', key: 'Tanggal' },
-          { title: 'Kegiatan', key: 'Kegiatan' },
-        ];
-        if (currentPage.value === 'admin-kalender') headers.push({ title: 'Aksi', key: 'aksi', sortable: false });
-        return headers;
-      });
+      const calendarHeaders = [
+        { title: 'Tanggal', key: 'Tanggal' },
+        { title: 'Kegiatan', key: 'Kegiatan' },
+      ];
 
-      const announcementHeaders = computed(() => {
-        const headers = [
-          { title: 'Judul', key: 'Judul' },
-          { title: 'Isi', key: 'Isi' },
-          { title: 'Tanggal', key: 'Tanggal' },
-        ];
-        if (currentPage.value === 'admin-pengumuman') headers.push({ title: 'Aksi', key: 'aksi', sortable: false });
-        return headers;
-      });
+      const announcementHeaders = [
+        { title: 'Judul', key: 'Judul' },
+        { title: 'Isi', key: 'Isi' },
+        { title: 'Tanggal', key: 'Tanggal' },
+      ];
 
       const paymentReportHeaders = [
         { title: 'Kode Anggota', key: 'Kode Anggota' },
@@ -125,8 +100,6 @@
         { title: 'Status', key: 'Status' },
         { title: 'Tanggal', key: 'Tanggal' },
       ];
-
-      const paymentHeaders = paymentReportHeaders.concat([{ title: 'Aksi', key: 'aksi', sortable: false }]);
 
       const latestAnnouncement = computed(() => announcements.announcementsState.items[0] || null);
       const upcomingActivities = computed(() => {
@@ -137,8 +110,7 @@
       return {
         drawer,
         currentPage,
-        publicRoutes,
-        adminRoutes,
+        routes,
         currentRouteLabel,
         appName: UiConstants.APP_NAME,
         currentYear: new Date().getFullYear(),
@@ -150,17 +122,14 @@
         handleLogin,
 
         ...members,
-        ...payments,
         ...report,
         ...calendar,
         ...announcements,
-        ...dashboard,
 
         memberHeaders,
         calendarHeaders,
         announcementHeaders,
         paymentReportHeaders,
-        paymentHeaders,
         latestAnnouncement,
         upcomingActivities,
       };

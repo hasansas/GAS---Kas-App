@@ -1,26 +1,13 @@
 <script>
   /**
-   * Anggota list + dialog-driven CRUD state, shared by the public
-   * read-only Anggota page and the admin Data Anggota management page.
+   * Read-only Anggota list + search state for the public Anggota page.
+   * Write operations live only in the admin project (../app-admin).
    */
   function useMembers() {
     const { reactive } = Vue;
     const snackbar = useSnackbar();
-    const confirmDialog = useConfirm();
 
-    function emptyForm() {
-      return {
-        'Kode Anggota': '',
-        Nama: '',
-        'Nama Orang Tua/Wali': '',
-        Kelas: '',
-        'Nomor HP': '',
-        Status: 'Aktif',
-      };
-    }
-
-    const state = reactive({ items: [], search: '', loading: false, saving: false });
-    const dialog = reactive({ show: false, isEdit: false, form: emptyForm() });
+    const state = reactive({ items: [], search: '', loading: false });
 
     async function fetch() {
       state.loading = true;
@@ -33,61 +20,6 @@
       }
     }
 
-    function openCreate() {
-      dialog.form = emptyForm();
-      dialog.isEdit = false;
-      dialog.show = true;
-    }
-
-    function openEdit(item) {
-      dialog.form = Object.assign({}, item);
-      dialog.isEdit = true;
-      dialog.show = true;
-    }
-
-    function closeDialog() {
-      dialog.show = false;
-    }
-
-    async function submit() {
-      state.saving = true;
-      try {
-        if (dialog.isEdit) {
-          await MemberApi.update(dialog.form['Kode Anggota'], dialog.form);
-        } else {
-          await MemberApi.create(dialog.form);
-        }
-        snackbar.success(UiConstants.MESSAGES.SAVE_SUCCESS);
-        dialog.show = false;
-        await fetch();
-      } catch (error) {
-        snackbar.error(error.message);
-      } finally {
-        state.saving = false;
-      }
-    }
-
-    async function remove(item) {
-      const confirmed = await confirmDialog.confirm();
-      if (!confirmed) return;
-      try {
-        await MemberApi.remove(item['Kode Anggota']);
-        snackbar.success(UiConstants.MESSAGES.DELETE_SUCCESS);
-        await fetch();
-      } catch (error) {
-        snackbar.error(error.message);
-      }
-    }
-
-    return {
-      membersState: state,
-      membersDialog: dialog,
-      fetchMembers: fetch,
-      openCreateMember: openCreate,
-      openEditMember: openEdit,
-      closeMemberDialog: closeDialog,
-      submitMember: submit,
-      removeMember: remove,
-    };
+    return { membersState: state, fetchMembers: fetch };
   }
 </script>

@@ -1,6 +1,39 @@
 <style>
+  /* Prevent any single wide element (e.g. a data table with many
+     columns, or Vuetify's v-row negative-margin grid) from stretching
+     the page past the device width — without this, mobile browsers
+     zoom/scroll to reveal the overflow instead of laying out
+     responsively. Guarded at every layer (html, body, Vuetify's own
+     wrapper) since a single overflow:hidden doesn't always catch a
+     descendant's negative-margin overflow. */
+  html {
+    overflow-x: hidden;
+    width: 100%;
+  }
+
+  body {
+    overflow-x: hidden;
+    width: 100%;
+    max-width: 100%;
+    position: relative;
+    overscroll-behavior-x: none;
+  }
+
+  #app,
+  .v-application,
+  .v-application__wrap {
+    max-width: 100vw;
+    overflow-x: hidden;
+  }
+
   .v-application {
     font-family: 'Lato', sans-serif !important;
+  }
+
+  .table-scroll {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
   }
 
   .v-card {
