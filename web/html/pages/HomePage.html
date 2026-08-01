@@ -1,0 +1,57 @@
+<div>
+  <v-row>
+    <v-col cols="12" md="6">
+      <v-card elevation="2" class="h-100">
+        <v-card-title class="pa-4 d-flex align-center">
+          <iconify-icon icon="lucide:megaphone" width="22" height="22" class="mr-2"></iconify-icon>
+          Pengumuman Terbaru
+        </v-card-title>
+        <v-divider></v-divider>
+        <v-card-text v-if="announcementsState.loading" class="py-6 text-center">
+          <v-progress-circular indeterminate color="primary"></v-progress-circular>
+        </v-card-text>
+        <empty-state v-else-if="!latestAnnouncement" message="Belum ada pengumuman."></empty-state>
+        <v-card-text v-else>
+          <div class="text-subtitle-1 font-weight-bold">{{ latestAnnouncement['Judul'] }}</div>
+          <div class="text-caption text-medium-emphasis mb-2">{{ DateFormatter.toLong(latestAnnouncement['Tanggal']) }}</div>
+          <div class="text-body-2">{{ latestAnnouncement['Isi'] }}</div>
+        </v-card-text>
+      </v-card>
+    </v-col>
+
+    <v-col cols="12" md="6">
+      <v-card elevation="2" class="h-100">
+        <v-card-title class="pa-4 d-flex align-center">
+          <iconify-icon icon="lucide:calendar" width="22" height="22" class="mr-2"></iconify-icon>
+          Kegiatan Mendatang
+        </v-card-title>
+        <v-divider></v-divider>
+        <v-card-text v-if="calendarState.loading" class="py-6 text-center">
+          <v-progress-circular indeterminate color="primary"></v-progress-circular>
+        </v-card-text>
+        <empty-state v-else-if="!upcomingActivities.length" message="Tidak ada kegiatan mendatang."></empty-state>
+        <v-list v-else lines="two">
+          <v-list-item v-for="event in upcomingActivities" :key="event._rowIndex" :title="event['Kegiatan']" :subtitle="DateFormatter.toLong(event['Tanggal'])">
+            <template #prepend>
+              <iconify-icon icon="lucide:calendar-days" width="20" height="20" class="mr-3"></iconify-icon>
+            </template>
+          </v-list-item>
+        </v-list>
+      </v-card>
+    </v-col>
+  </v-row>
+
+  <v-row class="mt-2">
+    <v-col cols="12">
+      <v-card elevation="2" class="pa-4">
+        <div class="text-subtitle-1 font-weight-bold mb-3">Navigasi Cepat</div>
+        <div class="d-flex flex-wrap ga-2">
+          <v-btn v-for="page in publicRoutes" :key="page.key" variant="tonal" color="primary" @click="navigate(page.key)">
+            <iconify-icon :icon="page.icon" width="18" height="18" class="mr-2"></iconify-icon>
+            {{ page.label }}
+          </v-btn>
+        </div>
+      </v-card>
+    </v-col>
+  </v-row>
+</div>

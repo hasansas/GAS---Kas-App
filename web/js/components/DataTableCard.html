@@ -1,0 +1,49 @@
+<script>
+  /**
+   * Card chrome + search box + v-data-table used by every admin CRUD
+   * page (and the read-only public list pages). Forwards every slot
+   * through to v-data-table so pages can customize columns (e.g. a
+   * status chip column or a row-actions column).
+   */
+  const DataTableCardComponent = {
+    props: {
+      title: { type: String, required: true },
+      icon: { type: String, default: 'lucide:table' },
+      headers: { type: Array, required: true },
+      items: { type: Array, required: true },
+      loading: { type: Boolean, default: false },
+      search: { type: String, default: '' },
+      searchable: { type: Boolean, default: true },
+      itemsPerPage: { type: Number, default: 10 },
+      emptyMessage: { type: String, default: 'Tidak ada data yang tersedia.' },
+    },
+    emits: ['update:search'],
+    template: `
+      <v-card elevation="2">
+        <v-card-title class="pa-4 d-flex align-center flex-wrap ga-3">
+          <iconify-icon :icon="icon" width="22" height="22" class="mr-2"></iconify-icon>
+          <span class="mr-auto">{{ title }}</span>
+          <v-text-field
+            v-if="searchable"
+            :model-value="search"
+            @update:model-value="$emit('update:search', $event)"
+            density="compact"
+            variant="outlined"
+            hide-details
+            placeholder="Cari..."
+            style="max-width: 240px"
+          ></v-text-field>
+          <slot name="actions"></slot>
+        </v-card-title>
+        <v-divider></v-divider>
+        <skeleton-loader v-if="loading"></skeleton-loader>
+        <empty-state v-else-if="!items.length" :message="emptyMessage"></empty-state>
+        <v-data-table v-else :headers="headers" :items="items" :items-per-page="itemsPerPage" class="elevation-0">
+          <template v-for="(_, slotName) in $slots" v-slot:[slotName]="slotProps">
+            <slot :name="slotName" v-bind="slotProps || {}"></slot>
+          </template>
+        </v-data-table>
+      </v-card>
+    `,
+  };
+</script>

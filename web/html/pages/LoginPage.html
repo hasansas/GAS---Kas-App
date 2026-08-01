@@ -1,0 +1,27 @@
+<v-row justify="center">
+  <v-col cols="12" sm="8" md="5" lg="4">
+    <v-card class="pa-6" elevation="2">
+      <div class="text-center mb-4">
+        <iconify-icon icon="lucide:wallet" width="56" height="56" style="color: rgb(var(--v-theme-primary))"></iconify-icon>
+        <div class="text-h5 mt-2 page-title">{{ appName }}</div>
+        <div class="text-body-2 text-medium-emphasis">Masuk untuk melanjutkan</div>
+      </div>
+
+      <v-form @submit.prevent="handleLogin">
+        <v-text-field
+          v-model="loginPassword"
+          label="Kata Sandi"
+          placeholder="Masukkan kata sandi"
+          type="password"
+          variant="outlined"
+          :rules="[Validators.required('Kata sandi')]"
+          :error-messages="authState.error"
+        ></v-text-field>
+
+        <app-button color="primary" class="mt-2" :loading="authState.loading" @click="handleLogin" style="width: 100%">
+          Masuk
+        </app-button>
+      </v-form>
+    </v-card>
+  </v-col>
+</v-row>

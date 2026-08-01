@@ -1,0 +1,186 @@
+<script>
+  /**
+   * Root Vue instance. Composes every composable's state/actions into a
+   * single setup() (no Vue Router / Pinia dependency — matches the
+   * reference project's single-instance pattern), registers every
+   * reusable component, and mounts the app.
+   */
+  const { createApp, ref, computed, onMounted } = Vue;
+  const { createVuetify } = Vuetify;
+  const vuetify = createVuetify();
+
+  const components = {
+    'confirm-dialog': ConfirmDialogComponent,
+    'snackbar-host': SnackbarHostComponent,
+    'loading-overlay': LoadingOverlayComponent,
+    'skeleton-loader': SkeletonLoaderComponent,
+    'empty-state': EmptyStateComponent,
+    'error-state': ErrorStateComponent,
+    'data-table-card': DataTableCardComponent,
+    'form-dialog': FormDialogComponent,
+    'app-button': AppButtonComponent,
+  };
+
+  const app = createApp({
+    setup() {
+      const drawer = ref(false);
+      const currentPage = ref(UiConstants.DEFAULT_ROUTE);
+      const publicRoutes = UiConstants.ROUTES.filter((r) => r.group === 'public');
+      const adminRoutes = UiConstants.ROUTES.filter((r) => r.group === 'admin');
+      const currentRouteLabel = computed(() => {
+        const route = UiConstants.ROUTES.find((r) => r.key === currentPage.value);
+        return route ? route.label : UiConstants.APP_NAME;
+      });
+
+      const auth = useAuth();
+      const loginPassword = ref('');
+
+      const members = useMembers();
+      const payments = usePayments();
+      const report = useReport();
+      const calendar = useCalendar();
+      const announcements = useAnnouncements();
+      const dashboard = useDashboard();
+
+      const routeFetchers = {
+        beranda: () => {
+          announcements.fetchAnnouncements();
+          calendar.fetchCalendar();
+        },
+        anggota: () => members.fetchMembers(),
+        'admin-anggota': () => members.fetchMembers(),
+        laporan: () => report.fetchReportMonths().then(() => report.fetchReport()),
+        'admin-laporan': () => report.fetchReportMonths().then(() => report.fetchReport()),
+        kalender: () => calendar.fetchCalendar(),
+        'admin-kalender': () => calendar.fetchCalendar(),
+        pengumuman: () => announcements.fetchAnnouncements(),
+        'admin-pengumuman': () => announcements.fetchAnnouncements(),
+        dashboard: () => dashboard.fetchDashboard(),
+        'admin-pembayaran': () => {
+          payments.fetchPaymentMonths();
+          members.fetchMembers();
+          payments.fetchPayments();
+        },
+      };
+
+      function navigate(pageKey) {
+        currentPage.value = pageKey;
+        drawer.value = false;
+        if (routeFetchers[pageKey]) routeFetchers[pageKey]();
+      }
+
+      async function handleLogin() {
+        const success = await auth.login(loginPassword.value);
+        if (success) {
+          loginPassword.value = '';
+          navigate(UiConstants.DEFAULT_ROUTE);
+        }
+      }
+
+      function logout() {
+        auth.logout();
+        currentPage.value = UiConstants.DEFAULT_ROUTE;
+      }
+
+      onMounted(() => {
+        if (auth.state.isAuthenticated) navigate(currentPage.value);
+      });
+
+      const memberHeaders = computed(() => {
+        const headers = [
+          { title: 'Kode Anggota', key: 'Kode Anggota' },
+          { title: 'Nama', key: 'Nama' },
+          { title: 'Nama Orang Tua/Wali', key: 'Nama Orang Tua/Wali' },
+          { title: 'Kelas', key: 'Kelas' },
+          { title: 'Nomor HP', key: 'Nomor HP' },
+          { title: 'Status', key: 'Status' },
+        ];
+        if (currentPage.value === 'admin-anggota') headers.push({ title: 'Aksi', key: 'aksi', sortable: false });
+        return headers;
+      });
+
+      const calendarHeaders = computed(() => {
+        const headers = [
+          { title: 'Tanggal', key: 'Tanggal' },
+          { title: 'Kegiatan', key: 'Kegiatan' },
+        ];
+        if (currentPage.value === 'admin-kalender') headers.push({ title: 'Aksi', key: 'aksi', sortable: false });
+        return headers;
+      });
+
+      const announcementHeaders = computed(() => {
+        const headers = [
+          { title: 'Judul', key: 'Judul' },
+          { title: 'Isi', key: 'Isi' },
+          { title: 'Tanggal', key: 'Tanggal' },
+        ];
+        if (currentPage.value === 'admin-pengumuman') headers.push({ title: 'Aksi', key: 'aksi', sortable: false });
+        return headers;
+      });
+
+      const paymentReportHeaders = [
+        { title: 'Kode Anggota', key: 'Kode Anggota' },
+        { title: 'Nama', key: 'Nama' },
+        { title: 'Nominal', key: 'Nominal' },
+        { title: 'Status', key: 'Status' },
+        { title: 'Tanggal', key: 'Tanggal' },
+      ];
+
+      const paymentHeaders = paymentReportHeaders.concat([{ title: 'Aksi', key: 'aksi', sortable: false }]);
+
+      const latestAnnouncement = computed(() => announcements.announcementsState.items[0] || null);
+      const upcomingActivities = computed(() => {
+        const todayIso = DateFormatter.toIso(new Date());
+        return calendar.calendarState.items.filter((event) => event['Tanggal'] >= todayIso).slice(0, 3);
+      });
+
+      return {
+        drawer,
+        currentPage,
+        publicRoutes,
+        adminRoutes,
+        currentRouteLabel,
+        appName: UiConstants.APP_NAME,
+        currentYear: new Date().getFullYear(),
+        navigate,
+        logout,
+
+        authState: auth.state,
+        loginPassword,
+        handleLogin,
+
+        ...members,
+        ...payments,
+        ...report,
+        ...calendar,
+        ...announcements,
+        ...dashboard,
+
+        memberHeaders,
+        calendarHeaders,
+        announcementHeaders,
+        paymentReportHeaders,
+        paymentHeaders,
+        latestAnnouncement,
+        upcomingActivities,
+      };
+    },
+  });
+
+  Object.keys(components).forEach((name) => app.component(name, components[name]));
+
+  // Stateless helpers referenced directly in page templates (not returned
+  // by setup()) must be exposed via globalProperties — Vue's runtime
+  // template compiler does not fall through to arbitrary top-level
+  // `const` declarations from other <script> tags.
+  Object.assign(app.config.globalProperties, {
+    Validators,
+    UiConstants,
+    DateFormatter,
+    CurrencyFormatter,
+  });
+
+  app.use(vuetify).mount('#app');
+
+  document.getElementById('loading-screen').remove();
+</script>

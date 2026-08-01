@@ -1,0 +1,11 @@
+<script>
+  const ReportApi = {
+    getMonthlyReport(monthLabel) {
+      return ApiClient.callAuthenticated('apiGetMonthlyReport', monthLabel);
+    },
+
+    getAvailableMonths() {
+      return ApiClient.callAuthenticated('apiGetAvailableMonths');
+    },
+  };
+</script>

@@ -1,0 +1,32 @@
+<script>
+  /**
+   * id-ID date display helpers. Mirrors server/utils/DateUtil.js so the
+   * client never round-trips to the server just to format a date.
+   */
+  const DateFormatter = {
+    MONTH_NAMES: [
+      'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+      'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
+    ],
+
+    /** "2026-08-17" -> "17 Agustus 2026" */
+    toLong(isoDate) {
+      if (!isoDate) return '-';
+      const [year, month, day] = String(isoDate).split('-').map(Number);
+      if (!year || !month || !day) return String(isoDate);
+      return `${day} ${this.MONTH_NAMES[month - 1]} ${year}`;
+    },
+
+    /** Date -> "2026-08-17" for form v-model binding to <input type="date"> */
+    toIso(date) {
+      const d = date instanceof Date ? date : new Date(date);
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    },
+
+    currentMonthLabel() {
+      const d = new Date();
+      return `${this.MONTH_NAMES[d.getMonth()]} ${d.getFullYear()}`;
+    },
+  };
+</script>

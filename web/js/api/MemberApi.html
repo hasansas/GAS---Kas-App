@@ -1,0 +1,19 @@
+<script>
+  const MemberApi = {
+    list(search) {
+      return ApiClient.callAuthenticated('apiListMembers', search || '');
+    },
+
+    create(payload) {
+      return ApiClient.callAuthenticated('apiCreateMember', payload);
+    },
+
+    update(kodeAnggota, payload) {
+      return ApiClient.callAuthenticated('apiUpdateMember', kodeAnggota, payload);
+    },
+
+    remove(kodeAnggota) {
+      return ApiClient.callAuthenticated('apiDeleteMember', kodeAnggota);
+    },
+  };
+</script>

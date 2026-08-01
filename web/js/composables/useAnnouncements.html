@@ -1,0 +1,87 @@
+<script>
+  /**
+   * Pengumuman list + dialog-driven CRUD state, shared by the public
+   * read-only Pengumuman page and the admin management page (row-index
+   * based CRUD, since Pengumuman has no natural unique key column).
+   */
+  function useAnnouncements() {
+    const { reactive } = Vue;
+    const snackbar = useSnackbar();
+    const confirmDialog = useConfirm();
+
+    function emptyForm() {
+      return { Judul: '', Isi: '', Tanggal: DateFormatter.toIso(new Date()) };
+    }
+
+    const state = reactive({ items: [], loading: false, saving: false });
+    const dialog = reactive({ show: false, isEdit: false, form: emptyForm() });
+
+    async function fetch() {
+      state.loading = true;
+      try {
+        state.items = await AnnouncementApi.list();
+      } catch (error) {
+        snackbar.error(error.message);
+      } finally {
+        state.loading = false;
+      }
+    }
+
+    function openCreate() {
+      dialog.form = emptyForm();
+      dialog.isEdit = false;
+      dialog.show = true;
+    }
+
+    function openEdit(item) {
+      dialog.form = Object.assign({}, item);
+      dialog.isEdit = true;
+      dialog.show = true;
+    }
+
+    function closeDialog() {
+      dialog.show = false;
+    }
+
+    async function submit() {
+      state.saving = true;
+      try {
+        if (dialog.isEdit) {
+          await AnnouncementApi.update(dialog.form._rowIndex, dialog.form);
+        } else {
+          await AnnouncementApi.create(dialog.form);
+        }
+        snackbar.success(UiConstants.MESSAGES.SAVE_SUCCESS);
+        dialog.show = false;
+        await fetch();
+      } catch (error) {
+        snackbar.error(error.message);
+      } finally {
+        state.saving = false;
+      }
+    }
+
+    async function remove(item) {
+      const confirmed = await confirmDialog.confirm();
+      if (!confirmed) return;
+      try {
+        await AnnouncementApi.remove(item._rowIndex);
+        snackbar.success(UiConstants.MESSAGES.DELETE_SUCCESS);
+        await fetch();
+      } catch (error) {
+        snackbar.error(error.message);
+      }
+    }
+
+    return {
+      announcementsState: state,
+      announcementsDialog: dialog,
+      fetchAnnouncements: fetch,
+      openCreateAnnouncement: openCreate,
+      openEditAnnouncement: openEdit,
+      closeAnnouncementDialog: closeDialog,
+      submitAnnouncement: submit,
+      removeAnnouncement: remove,
+    };
+  }
+</script>

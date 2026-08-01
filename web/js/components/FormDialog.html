@@ -1,0 +1,30 @@
+<script>
+  /**
+   * Generic Tambah/Ubah dialog scaffold used by every admin CRUD page.
+   * The page provides the form fields via the default slot; this
+   * component only owns the dialog chrome and Simpan/Batal actions.
+   */
+  const FormDialogComponent = {
+    props: {
+      modelValue: { type: Boolean, default: false },
+      title: { type: String, required: true },
+      loading: { type: Boolean, default: false },
+      maxWidth: { type: String, default: '560' },
+    },
+    emits: ['update:modelValue', 'submit', 'cancel'],
+    template: `
+      <v-dialog :model-value="modelValue" @update:model-value="$emit('update:modelValue', $event)" :max-width="maxWidth" persistent>
+        <v-card>
+          <v-card-title class="text-h6">{{ title }}</v-card-title>
+          <v-card-text>
+            <slot></slot>
+          </v-card-text>
+          <v-card-actions class="justify-end">
+            <v-btn variant="text" :disabled="loading" @click="$emit('cancel')">Batal</v-btn>
+            <v-btn color="primary" variant="elevated" :loading="loading" @click="$emit('submit')">Simpan</v-btn>
+          </v-card-actions>
+        </v-card>
+      </v-dialog>
+    `,
+  };
+</script>

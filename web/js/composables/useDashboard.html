@@ -1,0 +1,27 @@
+<script>
+  /**
+   * Admin Dashboard summary state.
+   */
+  function useDashboard() {
+    const { reactive } = Vue;
+    const snackbar = useSnackbar();
+
+    const state = reactive({
+      summary: null,
+      loading: false,
+    });
+
+    async function fetch() {
+      state.loading = true;
+      try {
+        state.summary = await DashboardApi.getSummary();
+      } catch (error) {
+        snackbar.error(error.message);
+      } finally {
+        state.loading = false;
+      }
+    }
+
+    return { dashboardState: state, fetchDashboard: fetch };
+  }
+</script>
