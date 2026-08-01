@@ -1,0 +1,18 @@
+<script>
+  /**
+   * Shown when a list loaded successfully but has zero items.
+   * Usage: <empty-state message="Tidak ada data anggota." />
+   */
+  const EmptyStateComponent = {
+    props: {
+      message: { type: String, default: 'Tidak ada data yang tersedia.' },
+      icon: { type: String, default: 'lucide:inbox' },
+    },
+    template: `
+      <div class="text-center py-10">
+        <iconify-icon :icon="icon" width="48" height="48" style="color: #bdbdbd"></iconify-icon>
+        <div class="text-body-1 text-medium-emphasis mt-3">{{ message }}</div>
+      </div>
+    `,
+  };
+</script>

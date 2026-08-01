@@ -1,0 +1,12 @@
+<script>
+  /**
+   * Indonesian Rupiah display formatting. Mirrors server/utils/CurrencyUtil.js.
+   */
+  const CurrencyFormatter = {
+    /** 50000 -> "Rp50.000" */
+    format(amount) {
+      const rounded = Math.round(Number(amount) || 0);
+      return 'Rp' + rounded.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    },
+  };
+</script>

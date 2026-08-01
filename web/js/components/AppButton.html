@@ -1,0 +1,22 @@
+<script>
+  /**
+   * v-btn wrapper with the app's consistent color/icon/loading defaults,
+   * so every Tambah/Simpan/Hapus button across pages looks and behaves
+   * the same way.
+   */
+  const AppButtonComponent = {
+    props: {
+      color: { type: String, default: 'primary' },
+      icon: { type: String, default: '' },
+      loading: { type: Boolean, default: false },
+      variant: { type: String, default: 'elevated' },
+    },
+    emits: ['click'],
+    template: `
+      <v-btn :color="color" :variant="variant" :loading="loading" @click="$emit('click')">
+        <iconify-icon v-if="icon" :icon="icon" width="18" height="18" class="mr-2"></iconify-icon>
+        <slot></slot>
+      </v-btn>
+    `,
+  };
+</script>

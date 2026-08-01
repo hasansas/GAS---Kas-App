@@ -1,0 +1,39 @@
+<script>
+  /**
+   * Laporan (monthly report) state. Shared by both the public and
+   * admin nav entries — the report itself is always read-only.
+   */
+  function useReport() {
+    const { reactive } = Vue;
+    const snackbar = useSnackbar();
+
+    const state = reactive({
+      month: DateFormatter.currentMonthLabel(),
+      availableMonths: [],
+      report: null,
+      loading: false,
+    });
+
+    async function fetchAvailableMonths() {
+      try {
+        state.availableMonths = await ReportApi.getAvailableMonths();
+      } catch (error) {
+        snackbar.error(error.message);
+      }
+    }
+
+    async function fetch() {
+      state.loading = true;
+      try {
+        state.report = await ReportApi.getMonthlyReport(state.month);
+      } catch (error) {
+        snackbar.error(error.message);
+        state.report = null;
+      } finally {
+        state.loading = false;
+      }
+    }
+
+    return { reportState: state, fetchReport: fetch, fetchReportMonths: fetchAvailableMonths };
+  }
+</script>

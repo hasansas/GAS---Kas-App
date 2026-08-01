@@ -1,0 +1,92 @@
+<script>
+  /**
+   * The single place allowed to call google.script.run. Every page and
+   * composable goes through this (directly or via a domain *Api object)
+   * instead of touching google.script.run itself.
+   *
+   * Responsibilities: Promise wrapping, a shared loading counter,
+   * request timeout, retry on transport-level failures only (never on
+   * standardized application errors), and normalizing every response
+   * into either a resolved `data` value or a thrown Error carrying
+   * `.code` / `.fieldErrors` from the server's standardized envelope.
+   */
+  const ApiClient = (function () {
+    const { ref } = Vue;
+
+    const TIMEOUT_MS = 20000;
+    const MAX_RETRIES = 2;
+    const RETRY_DELAY_MS = 800;
+
+    const loadingCount = ref(0);
+
+    function callOnce(functionName, args) {
+      return new Promise(function (resolve, reject) {
+        const runner = google.script.run
+          .withSuccessHandler(function (response) {
+            resolve(response);
+          })
+          .withFailureHandler(function (error) {
+            reject(error);
+          });
+        runner[functionName].apply(runner, args);
+      });
+    }
+
+    function withTimeout(promise) {
+      return Promise.race([
+        promise,
+        new Promise(function (_resolve, reject) {
+          setTimeout(function () {
+            reject(new Error('TIMEOUT'));
+          }, TIMEOUT_MS);
+        }),
+      ]);
+    }
+
+    async function callWithRetry(functionName, args, attempt) {
+      try {
+        return await withTimeout(callOnce(functionName, args));
+      } catch (transportError) {
+        if (attempt < MAX_RETRIES) {
+          await new Promise(function (resolve) {
+            setTimeout(resolve, RETRY_DELAY_MS);
+          });
+          return callWithRetry(functionName, args, attempt + 1);
+        }
+        throw transportError;
+      }
+    }
+
+    return {
+      isLoading: loadingCount,
+
+      /** Calls a Code.js function that does NOT require a session token. */
+      async call(functionName, ...args) {
+        loadingCount.value++;
+        try {
+          const response = await callWithRetry(functionName, args, 0);
+          if (response && response.success === false) {
+            const appError = new Error(response.message || UiConstants.MESSAGES.SERVER_ERROR);
+            appError.code = response.code;
+            appError.fieldErrors = response.fieldErrors || null;
+            throw appError;
+          }
+          return response ? response.data : null;
+        } catch (error) {
+          if (!error.code) {
+            error.message = error.message === 'TIMEOUT' ? UiConstants.MESSAGES.TIMEOUT : UiConstants.MESSAGES.NETWORK_ERROR;
+          }
+          throw error;
+        } finally {
+          loadingCount.value--;
+        }
+      },
+
+      /** Calls a Code.js function, auto-appending the stored session token as the last argument. */
+      async callAuthenticated(functionName, ...args) {
+        const token = StorageUtil.getToken();
+        return this.call(functionName, ...args, token);
+      },
+    };
+  })();
+</script>

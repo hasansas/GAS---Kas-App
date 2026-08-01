@@ -1,0 +1,29 @@
+<script>
+  /**
+   * Thin localStorage wrapper for the session token. This is the only
+   * place in the client that reads/writes browser storage.
+   */
+  const StorageUtil = {
+    getToken() {
+      return localStorage.getItem(UiConstants.STORAGE_KEYS.AUTH_TOKEN) || '';
+    },
+
+    setSession(token, expiresAt) {
+      localStorage.setItem(UiConstants.STORAGE_KEYS.AUTH_TOKEN, token);
+      localStorage.setItem(UiConstants.STORAGE_KEYS.AUTH_EXPIRES_AT, String(expiresAt));
+    },
+
+    getExpiresAt() {
+      return Number(localStorage.getItem(UiConstants.STORAGE_KEYS.AUTH_EXPIRES_AT) || 0);
+    },
+
+    clearSession() {
+      localStorage.removeItem(UiConstants.STORAGE_KEYS.AUTH_TOKEN);
+      localStorage.removeItem(UiConstants.STORAGE_KEYS.AUTH_EXPIRES_AT);
+    },
+
+    hasValidSession() {
+      return Boolean(this.getToken()) && this.getExpiresAt() > Date.now();
+    },
+  };
+</script>

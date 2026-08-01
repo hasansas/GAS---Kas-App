@@ -1,0 +1,19 @@
+<script>
+  const CalendarApi = {
+    list() {
+      return ApiClient.callAuthenticated('apiListCalendarEvents');
+    },
+
+    create(payload) {
+      return ApiClient.callAuthenticated('apiCreateCalendarEvent', payload);
+    },
+
+    update(rowIndex, payload) {
+      return ApiClient.callAuthenticated('apiUpdateCalendarEvent', rowIndex, payload);
+    },
+
+    remove(rowIndex) {
+      return ApiClient.callAuthenticated('apiDeleteCalendarEvent', rowIndex);
+    },
+  };
+</script>

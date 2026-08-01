@@ -1,0 +1,31 @@
+<script>
+  /**
+   * Global snackbar store (singleton — every caller shares the same
+   * reactive state so a single <snackbar-host> in App.js.html can
+   * render whatever any page/composable triggers).
+   */
+  const useSnackbar = (function () {
+    const { reactive } = Vue;
+
+    const state = reactive({
+      show: false,
+      message: '',
+      color: 'success',
+    });
+
+    function notify(message, color) {
+      state.message = message;
+      state.color = color || 'success';
+      state.show = true;
+    }
+
+    const api = {
+      state,
+      success: (message) => notify(message, 'success'),
+      error: (message) => notify(message, 'error'),
+      info: (message) => notify(message, 'info'),
+    };
+
+    return () => api;
+  })();
+</script>

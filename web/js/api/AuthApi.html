@@ -1,0 +1,11 @@
+<script>
+  const AuthApi = {
+    login(password) {
+      return ApiClient.call('apiLogin', password);
+    },
+
+    verify(token) {
+      return ApiClient.call('apiVerifySession', token);
+    },
+  };
+</script>

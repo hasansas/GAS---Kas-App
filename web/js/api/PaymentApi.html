@@ -1,0 +1,19 @@
+<script>
+  const PaymentApi = {
+    list(monthLabel) {
+      return ApiClient.callAuthenticated('apiListPayments', monthLabel);
+    },
+
+    create(monthLabel, payload) {
+      return ApiClient.callAuthenticated('apiCreatePayment', monthLabel, payload);
+    },
+
+    update(monthLabel, kodeAnggota, payload) {
+      return ApiClient.callAuthenticated('apiUpdatePayment', monthLabel, kodeAnggota, payload);
+    },
+
+    remove(monthLabel, kodeAnggota) {
+      return ApiClient.callAuthenticated('apiDeletePayment', monthLabel, kodeAnggota);
+    },
+  };
+</script>

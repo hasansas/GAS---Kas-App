@@ -1,0 +1,102 @@
+<script>
+  /**
+   * Pembayaran Kas state for the admin management page: selected month,
+   * the month's records, and dialog-driven CRUD against that worksheet.
+   */
+  function usePayments() {
+    const { reactive } = Vue;
+    const snackbar = useSnackbar();
+    const confirmDialog = useConfirm();
+
+    function emptyForm() {
+      return { 'Kode Anggota': '', Nominal: '', Status: 'Belum Lunas', Tanggal: DateFormatter.toIso(new Date()) };
+    }
+
+    const state = reactive({
+      month: DateFormatter.currentMonthLabel(),
+      availableMonths: [],
+      items: [],
+      loading: false,
+      saving: false,
+    });
+    const dialog = reactive({ show: false, isEdit: false, form: emptyForm() });
+
+    async function fetchAvailableMonths() {
+      try {
+        state.availableMonths = await ReportApi.getAvailableMonths();
+      } catch (error) {
+        snackbar.error(error.message);
+      }
+    }
+
+    async function fetch() {
+      state.loading = true;
+      try {
+        state.items = await PaymentApi.list(state.month);
+      } catch (error) {
+        snackbar.error(error.message);
+        state.items = [];
+      } finally {
+        state.loading = false;
+      }
+    }
+
+    function openCreate() {
+      dialog.form = emptyForm();
+      dialog.isEdit = false;
+      dialog.show = true;
+    }
+
+    function openEdit(item) {
+      dialog.form = Object.assign({}, item);
+      dialog.isEdit = true;
+      dialog.show = true;
+    }
+
+    function closeDialog() {
+      dialog.show = false;
+    }
+
+    async function submit() {
+      state.saving = true;
+      try {
+        if (dialog.isEdit) {
+          await PaymentApi.update(state.month, dialog.form['Kode Anggota'], dialog.form);
+        } else {
+          await PaymentApi.create(state.month, dialog.form);
+        }
+        snackbar.success(UiConstants.MESSAGES.SAVE_SUCCESS);
+        dialog.show = false;
+        await fetch();
+      } catch (error) {
+        snackbar.error(error.message);
+      } finally {
+        state.saving = false;
+      }
+    }
+
+    async function remove(item) {
+      const confirmed = await confirmDialog.confirm();
+      if (!confirmed) return;
+      try {
+        await PaymentApi.remove(state.month, item['Kode Anggota']);
+        snackbar.success(UiConstants.MESSAGES.DELETE_SUCCESS);
+        await fetch();
+      } catch (error) {
+        snackbar.error(error.message);
+      }
+    }
+
+    return {
+      paymentsState: state,
+      paymentsDialog: dialog,
+      fetchPayments: fetch,
+      fetchPaymentMonths: fetchAvailableMonths,
+      openCreatePayment: openCreate,
+      openEditPayment: openEdit,
+      closePaymentDialog: closeDialog,
+      submitPayment: submit,
+      removePayment: remove,
+    };
+  }
+</script>

@@ -1,0 +1,50 @@
+<script>
+  /**
+   * Centralized client-side constants: navigation/route table, status
+   * colors, storage keys, and fallback messages for failures that never
+   * reach the server (network drop, timeout).
+   */
+  const UiConstants = {
+    APP_NAME: 'Kas Kelas',
+
+    STORAGE_KEYS: {
+      AUTH_TOKEN: 'kasKelas.authToken',
+      AUTH_EXPIRES_AT: 'kasKelas.authExpiresAt',
+    },
+
+    STATUS_COLORS: {
+      Aktif: 'status-chip-aktif',
+      Nonaktif: 'status-chip-nonaktif',
+      Lunas: 'status-chip-lunas',
+      'Belum Lunas': 'status-chip-belum-lunas',
+    },
+
+    MESSAGES: {
+      NETWORK_ERROR: 'Tidak dapat terhubung ke server. Periksa koneksi Anda.',
+      TIMEOUT: 'Permintaan memakan waktu terlalu lama. Silakan coba lagi.',
+      SERVER_ERROR: 'Terjadi kesalahan pada server. Silakan coba lagi.',
+      SAVE_SUCCESS: 'Data berhasil disimpan.',
+      DELETE_SUCCESS: 'Data berhasil dihapus.',
+      NO_DATA: 'Tidak ada data yang tersedia.',
+      LOADING: 'Memuat data...',
+      DELETE_CONFIRM_TITLE: 'Konfirmasi Penghapusan',
+      DELETE_CONFIRM_MESSAGE: 'Apakah Anda yakin ingin menghapus data ini?',
+    },
+
+    ROUTES: [
+      { key: 'beranda', label: 'Beranda', icon: 'lucide:house', group: 'public' },
+      { key: 'anggota', label: 'Anggota', icon: 'lucide:users', group: 'public' },
+      { key: 'laporan', label: 'Laporan', icon: 'lucide:file-text', group: 'public' },
+      { key: 'kalender', label: 'Kalender', icon: 'lucide:calendar', group: 'public' },
+      { key: 'pengumuman', label: 'Pengumuman', icon: 'lucide:megaphone', group: 'public' },
+      { key: 'dashboard', label: 'Dashboard Admin', icon: 'lucide:layout-dashboard', group: 'admin' },
+      { key: 'admin-anggota', label: 'Data Anggota', icon: 'lucide:users', group: 'admin' },
+      { key: 'admin-pembayaran', label: 'Pembayaran Kas', icon: 'lucide:wallet', group: 'admin' },
+      { key: 'admin-kalender', label: 'Kalender', icon: 'lucide:calendar', group: 'admin' },
+      { key: 'admin-pengumuman', label: 'Pengumuman', icon: 'lucide:megaphone', group: 'admin' },
+      { key: 'admin-laporan', label: 'Laporan', icon: 'lucide:file-text', group: 'admin' },
+    ],
+
+    DEFAULT_ROUTE: 'beranda',
+  };
+</script>

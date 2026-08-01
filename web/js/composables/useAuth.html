@@ -1,0 +1,40 @@
+<script>
+  /**
+   * Session/auth state shared by the whole app. Login gates every page
+   * (public and admin alike) per design.md's "prevent public access".
+   */
+  const useAuth = (function () {
+    const { reactive } = Vue;
+
+    const state = reactive({
+      isAuthenticated: StorageUtil.hasValidSession(),
+      loading: false,
+      error: '',
+    });
+
+    async function login(password) {
+      state.loading = true;
+      state.error = '';
+      try {
+        const result = await AuthApi.login(password);
+        StorageUtil.setSession(result.token, result.expiresAt);
+        state.isAuthenticated = true;
+        return true;
+      } catch (error) {
+        state.error = error.message;
+        return false;
+      } finally {
+        state.loading = false;
+      }
+    }
+
+    function logout() {
+      StorageUtil.clearSession();
+      state.isAuthenticated = false;
+    }
+
+    const api = { state, login, logout };
+
+    return () => api;
+  })();
+</script>

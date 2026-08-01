@@ -1,0 +1,19 @@
+<script>
+  /**
+   * Shown when a list/page failed to load, with a retry action.
+   * Usage: <error-state message="Gagal memuat data." @retry="fetchX" />
+   */
+  const ErrorStateComponent = {
+    props: {
+      message: { type: String, default: 'Gagal memuat data.' },
+    },
+    emits: ['retry'],
+    template: `
+      <div class="text-center py-10">
+        <iconify-icon icon="lucide:alert-triangle" width="48" height="48" style="color: rgb(239, 108, 0)"></iconify-icon>
+        <div class="text-body-1 text-medium-emphasis mt-3 mb-4">{{ message }}</div>
+        <v-btn color="primary" variant="tonal" @click="$emit('retry')">Coba Lagi</v-btn>
+      </div>
+    `,
+  };
+</script>

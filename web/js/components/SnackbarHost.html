@@ -1,0 +1,20 @@
+<script>
+  /**
+   * Single shared snackbar, driven by useSnackbar()'s state. Registered
+   * globally in App.js.html as <snackbar-host>.
+   */
+  const SnackbarHostComponent = {
+    setup() {
+      const snackbar = useSnackbar();
+      return { snackbarState: snackbar.state };
+    },
+    template: `
+      <v-snackbar v-model="snackbarState.show" :color="snackbarState.color" timeout="4000" location="bottom right">
+        {{ snackbarState.message }}
+        <template #actions>
+          <v-btn variant="text" @click="snackbarState.show = false">Tutup</v-btn>
+        </template>
+      </v-snackbar>
+    `,
+  };
+</script>

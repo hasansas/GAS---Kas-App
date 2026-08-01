@@ -1,0 +1,66 @@
+<div>
+  <v-row class="mb-2">
+    <v-col cols="12" sm="6" md="4">
+      <v-select
+        v-model="reportState.month"
+        label="Bulan"
+        :items="reportState.availableMonths"
+        variant="outlined"
+        density="comfortable"
+        hide-details
+        @update:model-value="fetchReport"
+      ></v-select>
+    </v-col>
+  </v-row>
+
+  <template v-if="reportState.loading">
+    <v-row>
+      <v-col cols="12" md="4" v-for="n in 3" :key="n"><v-skeleton-loader type="card"></v-skeleton-loader></v-col>
+    </v-row>
+  </template>
+
+  <template v-else-if="reportState.report">
+    <v-row class="mb-2">
+      <v-col cols="12" sm="6" md="3">
+        <v-card elevation="2" class="pa-4 text-center">
+          <div class="text-caption text-medium-emphasis">Total Catatan</div>
+          <div class="text-h5 font-weight-bold">{{ reportState.report.totalCatatan }}</div>
+        </v-card>
+      </v-col>
+      <v-col cols="12" sm="6" md="3">
+        <v-card elevation="2" class="pa-4 text-center">
+          <div class="text-caption text-medium-emphasis">Lunas</div>
+          <div class="text-h5 font-weight-bold" style="color: rgb(76,175,80)">{{ reportState.report.totalLunas }}</div>
+        </v-card>
+      </v-col>
+      <v-col cols="12" sm="6" md="3">
+        <v-card elevation="2" class="pa-4 text-center">
+          <div class="text-caption text-medium-emphasis">Belum Lunas</div>
+          <div class="text-h5 font-weight-bold" style="color: rgb(239,108,0)">{{ reportState.report.totalBelumLunas }}</div>
+        </v-card>
+      </v-col>
+      <v-col cols="12" sm="6" md="3">
+        <v-card elevation="2" class="pa-4 text-center">
+          <div class="text-caption text-medium-emphasis">Total Terkumpul</div>
+          <div class="text-h5 font-weight-bold">{{ CurrencyFormatter.format(reportState.report.totalNominalTerkumpul) }}</div>
+        </v-card>
+      </v-col>
+    </v-row>
+
+    <data-table-card
+      title="Rincian Pembayaran"
+      icon="lucide:file-text"
+      :headers="paymentReportHeaders"
+      :items="reportState.report.records"
+      :loading="false"
+      :searchable="false"
+      empty-message="Belum ada catatan pembayaran untuk bulan ini."
+    >
+      <template #item.Nominal="{ item }">{{ CurrencyFormatter.format(item.Nominal) }}</template>
+      <template #item.Status="{ item }">
+        <v-chip size="small" :class="UiConstants.STATUS_COLORS[item.Status]">{{ item.Status }}</v-chip>
+      </template>
+      <template #item.Tanggal="{ item }">{{ item.Tanggal ? DateFormatter.toLong(item.Tanggal) : '-' }}</template>
+    </data-table-card>
+  </template>
+</div>

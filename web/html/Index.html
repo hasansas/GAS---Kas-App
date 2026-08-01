@@ -1,0 +1,141 @@
+<!doctype html>
+<html>
+  <head>
+    <base target="_top" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link
+      href="https://fonts.googleapis.com/css?family=Lato:300,400,700"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/vuetify@3.x/dist/vuetify.min.css"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/iconify-icon@2/dist/iconify-icon.min.js"></script>
+    <?!= include('web/css/Main'); ?>
+  </head>
+  <body>
+    <div id="loading-screen">
+      <div class="spinner"></div>
+    </div>
+
+    <div id="app" v-cloak>
+      <v-app>
+        <loading-overlay></loading-overlay>
+
+        <!-- Not authenticated: login gate only, per design.md "prevent public access" -->
+        <template v-if="!authState.isAuthenticated">
+          <v-main class="bg-grey-lighten-4">
+            <v-container class="py-8">
+              <?!= include('web/html/pages/LoginPage'); ?>
+            </v-container>
+          </v-main>
+        </template>
+
+        <template v-else>
+          <v-app-bar color="primary" elevation="2">
+            <v-btn icon @click="drawer = !drawer">
+              <iconify-icon icon="lucide:menu" width="24" height="24" style="color: white"></iconify-icon>
+            </v-btn>
+            <v-app-bar-title>{{ currentRouteLabel }}</v-app-bar-title>
+            <v-btn icon @click="logout">
+              <iconify-icon icon="lucide:log-out" width="22" height="22" style="color: white"></iconify-icon>
+            </v-btn>
+          </v-app-bar>
+
+          <v-navigation-drawer v-model="drawer" temporary>
+            <v-list nav>
+              <v-list-subheader>Menu</v-list-subheader>
+              <v-list-item
+                v-for="page in publicRoutes"
+                :key="page.key"
+                :title="page.label"
+                :active="currentPage === page.key"
+                active-color="primary"
+                @click="navigate(page.key)"
+              >
+                <template #prepend>
+                  <iconify-icon :icon="page.icon" width="22" height="22" class="mr-3"></iconify-icon>
+                </template>
+              </v-list-item>
+
+              <v-divider class="my-2"></v-divider>
+              <v-list-subheader>Admin</v-list-subheader>
+              <v-list-item
+                v-for="page in adminRoutes"
+                :key="page.key"
+                :title="page.label"
+                :active="currentPage === page.key"
+                active-color="primary"
+                @click="navigate(page.key)"
+              >
+                <template #prepend>
+                  <iconify-icon :icon="page.icon" width="22" height="22" class="mr-3"></iconify-icon>
+                </template>
+              </v-list-item>
+            </v-list>
+          </v-navigation-drawer>
+
+          <v-main class="bg-grey-lighten-4">
+            <v-container class="py-6">
+              <div v-if="currentPage === 'beranda'"><?!= include('web/html/pages/HomePage'); ?></div>
+              <div v-else-if="currentPage === 'anggota' || currentPage === 'admin-anggota'"><?!= include('web/html/pages/AnggotaPage'); ?></div>
+              <div v-else-if="currentPage === 'laporan' || currentPage === 'admin-laporan'"><?!= include('web/html/pages/LaporanPage'); ?></div>
+              <div v-else-if="currentPage === 'kalender' || currentPage === 'admin-kalender'"><?!= include('web/html/pages/KalenderPage'); ?></div>
+              <div v-else-if="currentPage === 'pengumuman' || currentPage === 'admin-pengumuman'"><?!= include('web/html/pages/PengumumanPage'); ?></div>
+              <div v-else-if="currentPage === 'dashboard'"><?!= include('web/html/pages/DashboardPage'); ?></div>
+              <div v-else-if="currentPage === 'admin-pembayaran'"><?!= include('web/html/pages/AdminPembayaranPage'); ?></div>
+            </v-container>
+          </v-main>
+
+          <v-footer app class="d-flex justify-center bg-grey-lighten-3 py-3">
+            <span class="text-caption text-medium-emphasis">{{ appName }} &copy; {{ currentYear }}</span>
+          </v-footer>
+        </template>
+
+        <confirm-dialog></confirm-dialog>
+        <snackbar-host></snackbar-host>
+      </v-app>
+    </div>
+
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/vuetify@3.x/dist/vuetify.js"></script>
+
+    <?!= include('web/js/constants/UiConstants'); ?>
+    <?!= include('web/js/utils/StorageUtil'); ?>
+    <?!= include('web/js/utils/DateFormatter'); ?>
+    <?!= include('web/js/utils/CurrencyFormatter'); ?>
+    <?!= include('web/js/utils/Validators'); ?>
+
+    <?!= include('web/js/api/ApiClient'); ?>
+    <?!= include('web/js/api/AuthApi'); ?>
+    <?!= include('web/js/api/MemberApi'); ?>
+    <?!= include('web/js/api/PaymentApi'); ?>
+    <?!= include('web/js/api/ReportApi'); ?>
+    <?!= include('web/js/api/CalendarApi'); ?>
+    <?!= include('web/js/api/AnnouncementApi'); ?>
+    <?!= include('web/js/api/DashboardApi'); ?>
+
+    <?!= include('web/js/composables/useSnackbar'); ?>
+    <?!= include('web/js/composables/useConfirm'); ?>
+    <?!= include('web/js/composables/useAuth'); ?>
+    <?!= include('web/js/composables/useMembers'); ?>
+    <?!= include('web/js/composables/usePayments'); ?>
+    <?!= include('web/js/composables/useReport'); ?>
+    <?!= include('web/js/composables/useCalendar'); ?>
+    <?!= include('web/js/composables/useAnnouncements'); ?>
+    <?!= include('web/js/composables/useDashboard'); ?>
+
+    <?!= include('web/js/components/ConfirmDialog'); ?>
+    <?!= include('web/js/components/SnackbarHost'); ?>
+    <?!= include('web/js/components/LoadingOverlay'); ?>
+    <?!= include('web/js/components/SkeletonLoader'); ?>
+    <?!= include('web/js/components/EmptyState'); ?>
+    <?!= include('web/js/components/ErrorState'); ?>
+    <?!= include('web/js/components/DataTableCard'); ?>
+    <?!= include('web/js/components/FormDialog'); ?>
+    <?!= include('web/js/components/AppButton'); ?>
+
+    <?!= include('web/js/App'); ?>
+  </body>
+</html>
