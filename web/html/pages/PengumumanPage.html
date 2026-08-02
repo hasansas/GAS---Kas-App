@@ -8,50 +8,6 @@
     :searchable="false"
     empty-message="Belum ada pengumuman."
   >
-    <template v-if="currentPage === 'admin-pengumuman'" #actions>
-      <app-button icon="lucide:plus" @click="openCreateAnnouncement">Tambah</app-button>
-    </template>
-
     <template #item.Tanggal="{ item }">{{ DateFormatter.toLong(item.Tanggal) }}</template>
-
-    <template v-if="currentPage === 'admin-pengumuman'" #item.aksi="{ item }">
-      <v-btn icon variant="text" size="small" @click="openEditAnnouncement(item)">
-        <iconify-icon icon="lucide:pencil" width="18" height="18"></iconify-icon>
-      </v-btn>
-      <v-btn icon variant="text" size="small" color="error" @click="removeAnnouncement(item)">
-        <iconify-icon icon="lucide:trash-2" width="18" height="18"></iconify-icon>
-      </v-btn>
-    </template>
   </data-table-card>
-
-  <form-dialog
-    v-model="announcementsDialog.show"
-    :title="announcementsDialog.isEdit ? 'Ubah Pengumuman' : 'Tambah Pengumuman'"
-    :loading="announcementsState.saving"
-    @submit="submitAnnouncement"
-    @cancel="closeAnnouncementDialog"
-  >
-    <v-text-field
-      v-model="announcementsDialog.form['Judul']"
-      label="Judul"
-      variant="outlined"
-      class="mb-2"
-      :rules="[Validators.required('Judul')]"
-    ></v-text-field>
-    <v-textarea
-      v-model="announcementsDialog.form['Isi']"
-      label="Isi"
-      variant="outlined"
-      rows="4"
-      class="mb-2"
-      :rules="[Validators.required('Isi')]"
-    ></v-textarea>
-    <v-text-field
-      v-model="announcementsDialog.form['Tanggal']"
-      label="Tanggal"
-      type="date"
-      variant="outlined"
-      :rules="[Validators.required('Tanggal')]"
-    ></v-text-field>
-  </form-dialog>
 </div>

@@ -25,7 +25,7 @@
 
         <!-- Not authenticated: login gate only, per design.md "prevent public access" -->
         <template v-if="!authState.isAuthenticated">
-          <v-main class="bg-grey-lighten-4">
+          <v-main class="bg-grey-lighten-4 d-flex align-center" style="min-height: 100dvh">
             <v-container class="py-8">
               <?!= include('web/html/pages/LoginPage'); ?>
             </v-container>
@@ -45,24 +45,8 @@
 
           <v-navigation-drawer v-model="drawer" temporary>
             <v-list nav>
-              <v-list-subheader>Menu</v-list-subheader>
               <v-list-item
-                v-for="page in publicRoutes"
-                :key="page.key"
-                :title="page.label"
-                :active="currentPage === page.key"
-                active-color="primary"
-                @click="navigate(page.key)"
-              >
-                <template #prepend>
-                  <iconify-icon :icon="page.icon" width="22" height="22" class="mr-3"></iconify-icon>
-                </template>
-              </v-list-item>
-
-              <v-divider class="my-2"></v-divider>
-              <v-list-subheader>Admin</v-list-subheader>
-              <v-list-item
-                v-for="page in adminRoutes"
+                v-for="page in routes"
                 :key="page.key"
                 :title="page.label"
                 :active="currentPage === page.key"
@@ -79,12 +63,10 @@
           <v-main class="bg-grey-lighten-4">
             <v-container class="py-6">
               <div v-if="currentPage === 'beranda'"><?!= include('web/html/pages/HomePage'); ?></div>
-              <div v-else-if="currentPage === 'anggota' || currentPage === 'admin-anggota'"><?!= include('web/html/pages/AnggotaPage'); ?></div>
-              <div v-else-if="currentPage === 'laporan' || currentPage === 'admin-laporan'"><?!= include('web/html/pages/LaporanPage'); ?></div>
-              <div v-else-if="currentPage === 'kalender' || currentPage === 'admin-kalender'"><?!= include('web/html/pages/KalenderPage'); ?></div>
-              <div v-else-if="currentPage === 'pengumuman' || currentPage === 'admin-pengumuman'"><?!= include('web/html/pages/PengumumanPage'); ?></div>
-              <div v-else-if="currentPage === 'dashboard'"><?!= include('web/html/pages/DashboardPage'); ?></div>
-              <div v-else-if="currentPage === 'admin-pembayaran'"><?!= include('web/html/pages/AdminPembayaranPage'); ?></div>
+              <div v-else-if="currentPage === 'anggota'"><?!= include('web/html/pages/AnggotaPage'); ?></div>
+              <div v-else-if="currentPage === 'laporan'"><?!= include('web/html/pages/LaporanPage'); ?></div>
+              <div v-else-if="currentPage === 'kalender'"><?!= include('web/html/pages/KalenderPage'); ?></div>
+              <div v-else-if="currentPage === 'pengumuman'"><?!= include('web/html/pages/PengumumanPage'); ?></div>
             </v-container>
           </v-main>
 
@@ -93,7 +75,6 @@
           </v-footer>
         </template>
 
-        <confirm-dialog></confirm-dialog>
         <snackbar-host></snackbar-host>
       </v-app>
     </div>
@@ -110,30 +91,23 @@
     <?!= include('web/js/api/ApiClient'); ?>
     <?!= include('web/js/api/AuthApi'); ?>
     <?!= include('web/js/api/MemberApi'); ?>
-    <?!= include('web/js/api/PaymentApi'); ?>
     <?!= include('web/js/api/ReportApi'); ?>
     <?!= include('web/js/api/CalendarApi'); ?>
     <?!= include('web/js/api/AnnouncementApi'); ?>
-    <?!= include('web/js/api/DashboardApi'); ?>
 
     <?!= include('web/js/composables/useSnackbar'); ?>
-    <?!= include('web/js/composables/useConfirm'); ?>
     <?!= include('web/js/composables/useAuth'); ?>
     <?!= include('web/js/composables/useMembers'); ?>
-    <?!= include('web/js/composables/usePayments'); ?>
     <?!= include('web/js/composables/useReport'); ?>
     <?!= include('web/js/composables/useCalendar'); ?>
     <?!= include('web/js/composables/useAnnouncements'); ?>
-    <?!= include('web/js/composables/useDashboard'); ?>
 
-    <?!= include('web/js/components/ConfirmDialog'); ?>
     <?!= include('web/js/components/SnackbarHost'); ?>
     <?!= include('web/js/components/LoadingOverlay'); ?>
     <?!= include('web/js/components/SkeletonLoader'); ?>
     <?!= include('web/js/components/EmptyState'); ?>
     <?!= include('web/js/components/ErrorState'); ?>
     <?!= include('web/js/components/DataTableCard'); ?>
-    <?!= include('web/js/components/FormDialog'); ?>
     <?!= include('web/js/components/AppButton'); ?>
 
     <?!= include('web/js/App'); ?>

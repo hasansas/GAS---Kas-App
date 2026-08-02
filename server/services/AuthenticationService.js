@@ -11,7 +11,7 @@ const AuthenticationService = {
     }
     const expiresAt = Date.now() + AppConfig.auth.sessionDurationMinutes * 60 * 1000;
     return {
-      token: this._signToken({ role: RoleConstants.ADMIN, exp: expiresAt }),
+      token: this._signToken({ exp: expiresAt }),
       expiresAt: expiresAt,
     };
   },

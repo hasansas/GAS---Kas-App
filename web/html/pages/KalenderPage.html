@@ -8,42 +8,6 @@
     :searchable="false"
     empty-message="Belum ada kegiatan yang dijadwalkan."
   >
-    <template v-if="currentPage === 'admin-kalender'" #actions>
-      <app-button icon="lucide:plus" @click="openCreateCalendarEvent">Tambah</app-button>
-    </template>
-
     <template #item.Tanggal="{ item }">{{ DateFormatter.toLong(item.Tanggal) }}</template>
-
-    <template v-if="currentPage === 'admin-kalender'" #item.aksi="{ item }">
-      <v-btn icon variant="text" size="small" @click="openEditCalendarEvent(item)">
-        <iconify-icon icon="lucide:pencil" width="18" height="18"></iconify-icon>
-      </v-btn>
-      <v-btn icon variant="text" size="small" color="error" @click="removeCalendarEvent(item)">
-        <iconify-icon icon="lucide:trash-2" width="18" height="18"></iconify-icon>
-      </v-btn>
-    </template>
   </data-table-card>
-
-  <form-dialog
-    v-model="calendarDialog.show"
-    :title="calendarDialog.isEdit ? 'Ubah Kegiatan' : 'Tambah Kegiatan'"
-    :loading="calendarState.saving"
-    @submit="submitCalendarEvent"
-    @cancel="closeCalendarDialog"
-  >
-    <v-text-field
-      v-model="calendarDialog.form['Tanggal']"
-      label="Tanggal"
-      type="date"
-      variant="outlined"
-      class="mb-2"
-      :rules="[Validators.required('Tanggal')]"
-    ></v-text-field>
-    <v-text-field
-      v-model="calendarDialog.form['Kegiatan']"
-      label="Kegiatan"
-      variant="outlined"
-      :rules="[Validators.required('Kegiatan')]"
-    ></v-text-field>
-  </form-dialog>
 </div>

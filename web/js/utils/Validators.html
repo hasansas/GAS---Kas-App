@@ -1,27 +1,13 @@
 <script>
   /**
-   * Reusable Vuetify field rules ((value) => true | string). Mirrors
-   * server/utils/ValidationUtil.js so the user sees the same rules
-   * client-side before a round trip confirms them server-side.
+   * Reusable Vuetify field rules ((value) => true | string). This site
+   * only has the login form, so only `required` is needed — the
+   * memberCode/phone/amount field rules live in the admin project
+   * (../app-admin), which is the only place with write forms.
    */
   const Validators = {
-    MEMBER_CODE_PATTERN: /^AG\d{3,}$/,
-    PHONE_PATTERN: /^0\d{9,12}$/,
-
     required(label) {
       return (value) => (value !== null && value !== undefined && String(value).trim() !== '') || `${label} wajib diisi.`;
-    },
-
-    memberCode(label) {
-      return (value) => this.MEMBER_CODE_PATTERN.test(value || '') || `${label} harus berformat AG diikuti angka, contoh: AG001.`;
-    },
-
-    phone(label) {
-      return (value) => this.PHONE_PATTERN.test(value || '') || `${label} harus berupa nomor HP Indonesia yang valid, contoh: 081234567890.`;
-    },
-
-    amount(label) {
-      return (value) => (Number.isFinite(Number(value)) && Number(value) > 0) || `${label} harus berupa angka lebih dari 0.`;
     },
   };
 </script>

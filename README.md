@@ -1,14 +1,16 @@
 # Kas Kelas
 
-Google Apps Script + Vuetify web app for managing and publishing class cash
-information (design: `../doc/design.md`).
+Google Apps Script + Vuetify **public, read-only** web app for viewing
+class cash information (design: `../doc/design.md`). Management
+(create/update/delete, Dashboard) lives in the separate `../app-admin`
+project — see its README for that side.
 
 ## Architecture
 
 ```
 Browser
   -> Vuetify SPA (web/html, web/js)
-  -> API abstraction (web/js/api/ApiClient.js.html)
+  -> API abstraction (web/js/api/ApiClient.html)
   -> Google Apps Script entry points (Code.js)
   -> Controllers (server/controllers)
   -> Services (server/services)
@@ -50,16 +52,19 @@ same header row:
 The app never scans or creates worksheets on its own — all four
 spreadsheets and, for Pembayaran, all 12 monthly worksheets must exist
 before the app is used. A missing worksheet returns a standardized
-"worksheet tidak ditemukan" error to the admin.
+"worksheet tidak ditemukan" error.
+
+Data is entered through the admin app (`../app-admin`), not here — this
+project only reads.
 
 ### 2. Fill in AppConfig
 
 Edit `server/config/AppConfig.js`:
 
-- `spreadsheets.anggota` / `.pembayaran` / `.kalender` / `.pengumuman` — the 4 Spreadsheet IDs from step 1.
-- `auth.password` — the shared login password.
-- `auth.tokenSecret` — any long random string, used to sign session tokens.
-- `academicYear.startYear` — adjust if the academic year isn't 2026-2027.
+- `spreadsheets.anggota` / `.pembayaran` / `.kalender` / `.pengumuman` — the 4 Spreadsheet IDs from step 1. **Keep these identical to `../app-admin/server/config/AppConfig.js`** — both projects read/write the same Sheets.
+- `auth.password` — the public login password. Must differ from the admin app's password.
+- `auth.tokenSecret` — any long random string, used to sign session tokens. Must differ from the admin app's `tokenSecret`.
+- `academicYear.startYear` — adjust if the academic year isn't 2026-2027 (must match the admin app).
 
 ### 3. Deploy
 
@@ -71,12 +76,13 @@ clasp push
 clasp deploy
 ```
 
-Then open the deployed web app URL.
+Then open the deployed web app URL. This produces a different `.../exec`
+URL than the admin app (`../app-admin`) — they are independent
+deployments.
 
 ## Manual smoke test
 
-After deployment: log in with the shared password, then click through each
-page once — Beranda, Anggota, Laporan, Kalender, Pengumuman on the public
-side, and Dashboard, Data Anggota, Pembayaran Kas, Kalender, Pengumuman on
-the admin side — creating, editing, and deleting one record on each CRUD
-page to confirm the Sheets read/write round-trip.
+After deployment: log in with the public password, then click through each
+page once — Beranda, Anggota, Laporan, Kalender, Pengumuman — and confirm
+the data matches what's in the spreadsheets (edit something via the admin
+app, then refresh here to confirm it appears).
