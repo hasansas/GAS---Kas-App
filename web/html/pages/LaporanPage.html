@@ -1,17 +1,20 @@
 <div>
-  <v-row class="mb-2">
-    <v-col cols="12" sm="6" md="4">
+  <v-card elevation="0" class="section-card pa-3 mb-3">
+    <div class="d-flex align-center ga-3">
+      <span class="section-icon flex-shrink-0">
+        <iconify-icon icon="lucide:calendar-range" width="20" height="20"></iconify-icon>
+      </span>
       <v-select
         v-model="reportState.month"
-        label="Bulan"
+        label="Bulan Laporan"
         :items="reportState.availableMonths"
         variant="outlined"
         density="comfortable"
         hide-details
         @update:model-value="fetchReport"
       ></v-select>
-    </v-col>
-  </v-row>
+    </div>
+  </v-card>
 
   <template v-if="reportState.loading">
     <v-row>
@@ -20,47 +23,87 @@
   </template>
 
   <template v-else-if="reportState.report">
-    <v-row class="mb-2">
-      <v-col cols="12" sm="6" md="3">
-        <v-card elevation="2" class="pa-4 text-center">
-          <div class="text-caption text-medium-emphasis">Total Catatan</div>
-          <div class="text-h5 font-weight-bold">{{ reportState.report.totalCatatan }}</div>
+    <div class="d-flex align-center justify-space-between mb-2">
+      <div class="text-caption text-medium-emphasis font-weight-bold">Ringkasan Laporan</div>
+      <v-chip size="x-small" color="primary" variant="tonal" class="font-weight-bold">{{ reportState.report.bulan }}</v-chip>
+    </div>
+
+    <v-row no-gutters class="mb-2">
+      <v-col cols="4" sm="4" class="pr-1">
+        <v-card elevation="0" class="home-report-card pa-3">
+          <span class="home-report-icon">
+            <iconify-icon icon="lucide:check-circle-2" width="16" height="16"></iconify-icon>
+          </span>
+          <div class="home-report-label mt-2">Lunas</div>
+          <div class="home-report-value" style="color: var(--app-success)">{{ reportState.report.totalLunas }}</div>
         </v-card>
       </v-col>
-      <v-col cols="12" sm="6" md="3">
-        <v-card elevation="2" class="pa-4 text-center">
-          <div class="text-caption text-medium-emphasis">Lunas</div>
-          <div class="text-h5 font-weight-bold" style="color: rgb(76,175,80)">{{ reportState.report.totalLunas }}</div>
+
+      <v-col cols="4" sm="4" class="px-1">
+        <v-card elevation="0" class="home-report-card pa-3">
+          <span class="home-report-icon">
+            <iconify-icon icon="lucide:clock-3" width="16" height="16"></iconify-icon>
+          </span>
+          <div class="home-report-label mt-2">Belum Lunas</div>
+          <div class="home-report-value" style="color: var(--app-warning)">{{ reportState.report.totalBelumLunas }}</div>
         </v-card>
       </v-col>
-      <v-col cols="12" sm="6" md="3">
-        <v-card elevation="2" class="pa-4 text-center">
-          <div class="text-caption text-medium-emphasis">Belum Lunas</div>
-          <div class="text-h5 font-weight-bold" style="color: rgb(239,108,0)">{{ reportState.report.totalBelumLunas }}</div>
-        </v-card>
-      </v-col>
-      <v-col cols="12" sm="6" md="3">
-        <v-card elevation="2" class="pa-4 text-center">
-          <div class="text-caption text-medium-emphasis">Total Terkumpul</div>
-          <div class="text-h5 font-weight-bold">{{ CurrencyFormatter.format(reportState.report.totalNominalTerkumpul) }}</div>
+
+      <v-col cols="4" sm="4" class="pl-1">
+        <v-card elevation="0" class="home-report-card pa-3">
+          <span class="home-report-icon">
+            <iconify-icon icon="lucide:wallet" width="16" height="16"></iconify-icon>
+          </span>
+          <div class="home-report-label mt-2">Total</div>
+          <div class="home-report-value home-report-value-total">{{ CurrencyFormatter.format(reportState.report.totalNominalTerkumpul) }}</div>
         </v-card>
       </v-col>
     </v-row>
 
-    <data-table-card
-      title="Rincian Pembayaran"
-      icon="lucide:file-text"
-      :headers="paymentReportHeaders"
-      :items="reportState.report.records"
-      :loading="false"
-      :searchable="false"
-      empty-message="Belum ada catatan pembayaran untuk bulan ini."
-    >
-      <template #item.Nominal="{ item }">{{ CurrencyFormatter.format(item.Nominal) }}</template>
-      <template #item.Status="{ item }">
-        <v-chip size="small" :class="UiConstants.STATUS_COLORS[item.Status]">{{ item.Status }}</v-chip>
-      </template>
-      <template #item.Tanggal="{ item }">{{ item.Tanggal ? DateFormatter.toLong(item.Tanggal) : '-' }}</template>
-    </data-table-card>
+    <div class="d-sm-none">
+      <v-card elevation="0" class="section-card">
+        <v-card-title class="pa-4 d-flex align-center">
+          <span class="section-icon mr-3">
+            <iconify-icon icon="lucide:file-text" width="20" height="20"></iconify-icon>
+          </span>
+          <span class="font-weight-bold">Rincian Pembayaran</span>
+        </v-card-title>
+        <v-divider></v-divider>
+        <empty-state v-if="!reportState.report.records.length" message="Belum ada catatan pembayaran untuk bulan ini."></empty-state>
+        <div v-else class="pa-3">
+          <div v-for="item in reportState.report.records" :key="item['Kode Anggota']" class="payment-list-card pa-3 mb-2">
+            <div class="d-flex align-start justify-space-between ga-3">
+              <div>
+                <div class="font-weight-bold payment-list-name">{{ item.Nama }}</div>
+                <div class="text-caption text-medium-emphasis">Kelas {{ item.Kelas || '-' }}</div>
+              </div>
+              <v-chip size="small" :class="UiConstants.STATUS_COLORS[item.Status]">{{ item.Status }}</v-chip>
+            </div>
+            <div class="d-flex align-center justify-space-between mt-3">
+              <div class="payment-list-amount">{{ CurrencyFormatter.format(item.Nominal) }}</div>
+              <div class="text-caption text-medium-emphasis">{{ item.Tanggal ? DateFormatter.toLong(item.Tanggal) : '-' }}</div>
+            </div>
+          </div>
+        </div>
+      </v-card>
+    </div>
+
+    <div class="d-none d-sm-block">
+      <data-table-card
+        title="Rincian Pembayaran"
+        icon="lucide:file-text"
+        :headers="paymentReportHeaders"
+        :items="reportState.report.records"
+        :loading="false"
+        :searchable="false"
+        empty-message="Belum ada catatan pembayaran untuk bulan ini."
+      >
+        <template #item.Nominal="{ item }">{{ CurrencyFormatter.format(item.Nominal) }}</template>
+        <template #item.Status="{ item }">
+          <v-chip size="small" :class="UiConstants.STATUS_COLORS[item.Status]">{{ item.Status }}</v-chip>
+        </template>
+        <template #item.Tanggal="{ item }">{{ item.Tanggal ? DateFormatter.toLong(item.Tanggal) : '-' }}</template>
+      </data-table-card>
+    </div>
   </template>
 </div>

@@ -36,13 +36,13 @@ project hardcodes a Spreadsheet ID or password.
 `2027-Maret`, `2027-April`, `2027-Mei`, `2027-Juni`. Each worksheet has the
 same header row:
 
-| Kode Anggota | Nama | Bulan | Nominal | Status | Tanggal |
-|---|---|---|---|---|---|
+| Kode Anggota | Nama | Kelas | Bulan | Nominal | Status | Tanggal |
+|---|---|---|---|---|---|---|
 
 **Kalender** — one worksheet named `Kalender`:
 
-| Tanggal | Kegiatan |
-|---|---|
+| Tanggal | Kegiatan | Deskripsi | Jam | Tempat |
+|---|---|---|---|---|
 
 **Pengumuman** — one worksheet named `Pengumuman`:
 

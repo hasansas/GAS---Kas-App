@@ -16,6 +16,7 @@ const SheetSchema = Object.freeze({
   PEMBAYARAN: Object.freeze({
     KODE_ANGGOTA: 'Kode Anggota',
     NAMA: 'Nama',
+    KELAS: 'Kelas',
     BULAN: 'Bulan',
     NOMINAL: 'Nominal',
     STATUS: 'Status',
@@ -25,6 +26,9 @@ const SheetSchema = Object.freeze({
   KALENDER: Object.freeze({
     TANGGAL: 'Tanggal',
     KEGIATAN: 'Kegiatan',
+    DESKRIPSI: 'Deskripsi',
+    JAM: 'Jam',
+    TEMPAT: 'Tempat',
   }),
 
   PENGUMUMAN: Object.freeze({

@@ -25,7 +25,7 @@
 
         <!-- Not authenticated: login gate only, per design.md "prevent public access" -->
         <template v-if="!authState.isAuthenticated">
-          <v-main class="bg-grey-lighten-4 d-flex align-center" style="min-height: 100dvh">
+          <v-main class="login-main d-flex align-center" style="min-height: 100dvh">
             <v-container class="py-8">
               <?!= include('web/html/pages/LoginPage'); ?>
             </v-container>
@@ -33,7 +33,7 @@
         </template>
 
         <template v-else>
-          <v-app-bar color="primary" elevation="2">
+          <v-app-bar color="primary" elevation="0" class="app-bar">
             <v-btn icon @click="drawer = !drawer">
               <iconify-icon icon="lucide:menu" width="24" height="24" style="color: white"></iconify-icon>
             </v-btn>
@@ -60,8 +60,8 @@
             </v-list>
           </v-navigation-drawer>
 
-          <v-main class="bg-grey-lighten-4">
-            <v-container class="py-6">
+          <v-main class="app-main">
+            <v-container class="app-container py-6">
               <div v-if="currentPage === 'beranda'"><?!= include('web/html/pages/HomePage'); ?></div>
               <div v-else-if="currentPage === 'anggota'"><?!= include('web/html/pages/AnggotaPage'); ?></div>
               <div v-else-if="currentPage === 'laporan'"><?!= include('web/html/pages/LaporanPage'); ?></div>
@@ -69,10 +69,6 @@
               <div v-else-if="currentPage === 'pengumuman'"><?!= include('web/html/pages/PengumumanPage'); ?></div>
             </v-container>
           </v-main>
-
-          <v-footer app class="d-flex justify-center bg-grey-lighten-3 py-3">
-            <span class="text-caption text-medium-emphasis">{{ appName }} &copy; {{ currentYear }}</span>
-          </v-footer>
         </template>
 
         <snackbar-host></snackbar-host>

@@ -1,13 +1,48 @@
 <div>
-  <data-table-card
-    title="Pengumuman"
-    icon="lucide:megaphone"
-    :headers="announcementHeaders"
-    :items="announcementsState.items"
-    :loading="announcementsState.loading"
-    :searchable="false"
-    empty-message="Belum ada pengumuman."
-  >
-    <template #item.Tanggal="{ item }">{{ DateFormatter.toLong(item.Tanggal) }}</template>
-  </data-table-card>
+  <div class="d-sm-none">
+    <v-card elevation="0" class="section-card">
+      <v-card-title class="pa-4 d-flex align-center">
+        <span class="section-icon mr-3">
+          <iconify-icon icon="lucide:megaphone" width="20" height="20"></iconify-icon>
+        </span>
+        <span class="font-weight-bold">Pengumuman</span>
+      </v-card-title>
+      <v-divider></v-divider>
+      <div v-if="announcementsState.loading" class="py-6 text-center">
+        <v-progress-circular indeterminate color="primary"></v-progress-circular>
+      </div>
+      <empty-state v-else-if="!announcementsState.items.length" message="Belum ada pengumuman."></empty-state>
+      <div v-else class="pa-3">
+        <div v-for="item in announcementsState.items" :key="item._rowIndex" class="mobile-list-card pa-3 mb-2">
+          <div class="d-flex align-start ga-3">
+            <span class="section-icon flex-shrink-0">
+              <iconify-icon icon="lucide:message-square-text" width="18" height="18"></iconify-icon>
+            </span>
+            <div class="flex-grow-1">
+              <div class="font-weight-bold mobile-list-title">{{ item.Judul }}</div>
+              <div class="d-flex align-center text-caption text-medium-emphasis mt-1">
+                <iconify-icon icon="lucide:calendar-days" width="13" height="13" class="mr-1"></iconify-icon>
+                {{ DateFormatter.toLong(item.Tanggal) }}
+              </div>
+              <div class="mobile-list-description mt-3">{{ item.Isi }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </v-card>
+  </div>
+
+  <div class="d-none d-sm-block">
+    <data-table-card
+      title="Pengumuman"
+      icon="lucide:megaphone"
+      :headers="announcementHeaders"
+      :items="announcementsState.items"
+      :loading="announcementsState.loading"
+      :searchable="false"
+      empty-message="Belum ada pengumuman."
+    >
+      <template #item.Tanggal="{ item }">{{ DateFormatter.toLong(item.Tanggal) }}</template>
+    </data-table-card>
+  </div>
 </div>

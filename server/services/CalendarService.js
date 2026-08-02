@@ -9,7 +9,9 @@ const CalendarService = {
 
   _sortByDate: function (events) {
     return events.slice().sort(function (a, b) {
-      return String(a[SheetSchema.KALENDER.TANGGAL]).localeCompare(String(b[SheetSchema.KALENDER.TANGGAL]));
+      const aDateTime = String(a[SheetSchema.KALENDER.TANGGAL]) + ' ' + String(a[SheetSchema.KALENDER.JAM] || '');
+      const bDateTime = String(b[SheetSchema.KALENDER.TANGGAL]) + ' ' + String(b[SheetSchema.KALENDER.JAM] || '');
+      return aDateTime.localeCompare(bDateTime);
     });
   },
 };

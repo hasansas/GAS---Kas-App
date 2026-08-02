@@ -13,6 +13,7 @@ function doGet() {
   return HtmlService.createTemplateFromFile('web/html/Index')
     .evaluate()
     .setTitle(AppConfig.app.name)
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
 

@@ -9,9 +9,11 @@
       icon: { type: String, default: 'lucide:inbox' },
     },
     template: `
-      <div class="text-center py-10">
-        <iconify-icon :icon="icon" width="48" height="48" style="color: #bdbdbd"></iconify-icon>
-        <div class="text-body-1 text-medium-emphasis mt-3">{{ message }}</div>
+      <div class="text-center py-10 px-4">
+        <span class="section-icon">
+          <iconify-icon :icon="icon" width="22" height="22"></iconify-icon>
+        </span>
+        <div class="text-body-1 text-medium-emphasis mt-4">{{ message }}</div>
       </div>
     `,
   };

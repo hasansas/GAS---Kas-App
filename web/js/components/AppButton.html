@@ -13,7 +13,7 @@
     },
     emits: ['click'],
     template: `
-      <v-btn :color="color" :variant="variant" :loading="loading" @click="$emit('click')">
+      <v-btn :color="color" :variant="variant" :loading="loading" class="px-4" @click="$emit('click')">
         <iconify-icon v-if="icon" :icon="icon" width="18" height="18" class="mr-2"></iconify-icon>
         <slot></slot>
       </v-btn>

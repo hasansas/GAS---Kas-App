@@ -9,9 +9,11 @@
     },
     emits: ['retry'],
     template: `
-      <div class="text-center py-10">
-        <iconify-icon icon="lucide:alert-triangle" width="48" height="48" style="color: rgb(239, 108, 0)"></iconify-icon>
-        <div class="text-body-1 text-medium-emphasis mt-3 mb-4">{{ message }}</div>
+      <div class="text-center py-10 px-4">
+        <span class="section-icon" style="color: var(--app-warning); background: rgba(217, 119, 6, 0.12)">
+          <iconify-icon icon="lucide:alert-triangle" width="22" height="22"></iconify-icon>
+        </span>
+        <div class="text-body-1 text-medium-emphasis mt-4 mb-4">{{ message }}</div>
         <v-btn color="primary" variant="tonal" @click="$emit('retry')">Coba Lagi</v-btn>
       </div>
     `,

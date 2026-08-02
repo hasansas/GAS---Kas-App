@@ -1,10 +1,12 @@
-<v-row justify="center">
-  <v-col cols="12" sm="8" md="5" lg="4">
-    <v-card class="pa-6" elevation="2">
-      <div class="text-center mb-4">
-        <iconify-icon icon="lucide:wallet" width="56" height="56" style="color: rgb(var(--v-theme-primary))"></iconify-icon>
-        <div class="text-h5 mt-2 page-title">{{ appName }}</div>
-        <div class="text-body-2 text-medium-emphasis">Masuk untuk melanjutkan</div>
+<v-row justify="center" align="center" class="ma-0">
+  <v-col cols="12" sm="8" md="5" lg="4" xl="3">
+    <v-card class="login-card pa-7" elevation="0">
+      <div class="text-center mb-6">
+        <span class="brand-mark mb-2">
+          <iconify-icon icon="lucide:wallet" width="34" height="34"></iconify-icon>
+        </span>
+        <div class="text-h5 mt-4 page-title">{{ appName }}</div>
+        <div class="text-body-2 text-medium-emphasis mt-2">Masuk untuk melihat laporan, anggota, kegiatan, dan pengumuman kelas.</div>
       </div>
 
       <v-form @submit.prevent="handleLogin">
@@ -12,16 +14,38 @@
           v-model="loginPassword"
           label="Kata Sandi"
           placeholder="Masukkan kata sandi"
-          type="password"
+          :type="showLoginPassword ? 'text' : 'password'"
           variant="outlined"
+          density="comfortable"
           :rules="[Validators.required('Kata sandi')]"
           :error-messages="authState.error"
-        ></v-text-field>
+        >
+          <template #prepend-inner>
+            <iconify-icon icon="lucide:lock-keyhole" width="18" height="18"></iconify-icon>
+          </template>
+          <template #append-inner>
+            <v-btn
+              icon
+              variant="text"
+              size="small"
+              :aria-label="showLoginPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'"
+              @click.stop="showLoginPassword = !showLoginPassword"
+            >
+              <iconify-icon :icon="showLoginPassword ? 'lucide:eye-off' : 'lucide:eye'" width="18" height="18"></iconify-icon>
+            </v-btn>
+          </template>
+        </v-text-field>
 
-        <app-button color="primary" class="mt-2" :loading="authState.loading" @click="handleLogin" style="width: 100%">
+        <app-button color="primary" class="mt-2" :loading="authState.loading" @click="handleLogin" style="width: 100%; min-height: 44px">
           Masuk
         </app-button>
       </v-form>
+
+      <v-divider class="my-5"></v-divider>
+      <div class="d-flex align-center justify-center text-caption text-medium-emphasis">
+        <iconify-icon icon="lucide:lock-keyhole" width="15" height="15" class="mr-2"></iconify-icon>
+        Akses terbatas untuk warga kelas
+      </div>
     </v-card>
   </v-col>
 </v-row>
